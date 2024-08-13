@@ -2,8 +2,7 @@
 # 'quiccir' Dialect
 
 A out-of-tree MLIR dialect to model QuICC operators.
-This dialect is an out-of-tree MLIR dialect designed to
-model QuICC operators (https://github.com/QuICC).
+This dialect is an out-of-tree MLIR dialect (https://github.com/QuICC/quiccir) designed to
+model QuICC operators (https://github.com/QuICC/QuICC).
 
 [TOC]
-
