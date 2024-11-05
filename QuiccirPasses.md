@@ -15,6 +15,14 @@ _Lower View to llvm.struct for func/call/return ops_
 
 _Lower the alloc and dealloc operations from the quiccir dialect into call ops external function call_
 
+### `-quiccir-set-implptr`
+
+_Set unique implementation pointer_
+
+### `-quiccir-transform-contraction`
+
+_Transforms operators distribute over addition and subtraction.This pass contract the distributed transform ops to reduce the number oftranspose ops..i.e. P(T(a)) + P(T(b)) => P(T(a+b)) where P is a transform and T is a transpose._
+
 ### `-quiccir-view-deallocation`
 
 _Adds all required dealloc operations for all allocations in the input program_

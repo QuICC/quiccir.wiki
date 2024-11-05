@@ -75,7 +75,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -128,7 +128,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -235,6 +235,72 @@ Example:
 | :----: | ----------- |
 | `view` | view of any type values
 
+### `quiccir.cross` (quiccir::CrossOp)
+
+_Cross product of 2 vectors_
+
+
+Syntax:
+
+```
+operation ::= `quiccir.cross` `(` $V0 `,` $V1 `,` $V2 `)` `,` `(` $U0 `,` $U1 `,` $U2 `)` `:` `(` type($V0) `,` type($V1) `,` type($V2) `)`
+              `,` `(` type($U0) `,` type($U1) `,` type($U2) `)`  `->` `(` type($C0) `,` type($C1) `,` type($C2) `)`
+              attr-dict-with-keyword
+```
+
+The `quiccir.cross` operation implements a cross product of 2 vectors
+in component wise form, each component is a tensor.
+
+This operation takes 6 tensors representing the vectors,
+it returns 3 tensors the cross product.
+
+Attributes:
+- implptr, index to retrieve backend class implementation
+- kind, described the constant scaling factor
+
+(The scaling factor should be exposed in Mlir for code generation)
+
+Example:
+
+```mlir
+%C0, %C1, %C2 = quiccir.cross (%V0, %V1, %V2), (%U0, %U1, %U2) :
+(tensor<?x?x?xf64>, tensor<?x?x?xf64>, tensor<?x?x?xf64>), (tensor<?x?x?xf64>, tensor<?x?x?xf64>, tensor<?x?x?xf64>) ->
+(tensor<?x?x?xf64>, tensor<?x?x?xf64>, tensor<?x?x?xf64>)
+attributes{implptr = 0, kind = "inertia"}
+```
+
+Traits: AlwaysSpeculatableImplTrait, SameOperandsAndResultElementType, SameOperandsAndResultShape, SameOperandsElementType, SameOperandsShape
+
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface)
+
+Effects: MemoryEffects::Effect{}
+
+#### Attributes:
+
+| Attribute | MLIR Type | Description |
+| :-------: | :-------: | ----------- |
+| `implptr` | ::mlir::IntegerAttr | 64-bit signless integer attribute
+| `kind` | ::mlir::StringAttr | string attribute
+
+#### Operands:
+
+| Operand | Description |
+| :-----: | ----------- |
+| `V0` | tensor of any type values
+| `V1` | tensor of any type values
+| `V2` | tensor of any type values
+| `U0` | tensor of any type values
+| `U1` | tensor of any type values
+| `U2` | tensor of any type values
+
+#### Results:
+
+| Result | Description |
+| :----: | ----------- |
+| `C0` | tensor of any type values
+| `C1` | tensor of any type values
+| `C2` | tensor of any type values
+
 ### `quiccir.dealloc` (quiccir::DeallocOp)
 
 _Deallocate view_
@@ -259,6 +325,70 @@ quiccir.dealloc(%arg) : !quiccir.view<?x?x?xf64, "layout">
 | Operand | Description |
 | :-----: | ----------- |
 | `view` | view of any type values
+
+### `quiccir.dot` (quiccir::DotOp)
+
+_Dot product of 2 vectors_
+
+
+Syntax:
+
+```
+operation ::= `quiccir.dot` `(` $V0 `,` $V1 `,` $V2 `)` `,` `(` $U0 `,` $U1 `,` $U2 `)` `:` `(` type($V0) `,` type($V1) `,` type($V2) `)`
+              `,` `(` type($U0) `,` type($U1) `,` type($U2) `)`  `->` type($dot)
+              attr-dict-with-keyword
+```
+
+The `quiccir.dot` operation implements a dot product of 2 vectors
+in component wise form, each component is a tensor.
+
+This operation takes 6 tensors representing the vectors,
+it returns 1 tensors the dot product.
+
+Attributes:
+- implptr, index to retrieve backend class implementation
+- kind, described the constant scaling factor
+
+(The scaling factor should be exposed in Mlir for code generation)
+
+Example:
+
+```mlir
+%dot = quiccir.dot (%V0, %V1, %V2), (%U0, %U1, %U2) :
+(tensor<?x?x?xf64>, tensor<?x?x?xf64>, tensor<?x?x?xf64>), (tensor<?x?x?xf64>, tensor<?x?x?xf64>, tensor<?x?x?xf64>) ->
+tensor<?x?x?xf64>
+attributes{implptr = 0, kind = "inertia"}
+```
+
+Traits: AlwaysSpeculatableImplTrait, SameOperandsAndResultElementType, SameOperandsAndResultShape, SameOperandsElementType, SameOperandsShape
+
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface)
+
+Effects: MemoryEffects::Effect{}
+
+#### Attributes:
+
+| Attribute | MLIR Type | Description |
+| :-------: | :-------: | ----------- |
+| `implptr` | ::mlir::IntegerAttr | 64-bit signless integer attribute
+| `kind` | ::mlir::StringAttr | string attribute
+
+#### Operands:
+
+| Operand | Description |
+| :-----: | ----------- |
+| `V0` | tensor of any type values
+| `V1` | tensor of any type values
+| `V2` | tensor of any type values
+| `U0` | tensor of any type values
+| `U1` | tensor of any type values
+| `U2` | tensor of any type values
+
+#### Results:
+
+| Result | Description |
+| :----: | ----------- |
+| `dot` | tensor of any type values
 
 ### `quiccir.fr.int` (quiccir::FrIOp)
 
@@ -291,7 +421,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -344,7 +474,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -432,7 +562,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -489,7 +619,7 @@ Example:
 
 Traits: AlwaysSpeculatableImplTrait
 
-Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface, TransformOpInterface
 
 Effects: MemoryEffects::Effect{}
 
@@ -545,6 +675,52 @@ quiccir.materialize %ret in %uval : (tensor<1x3x2xf64>, !quiccir.view<1x3x2xf64,
 | :-----: | ----------- |
 | `tensor` | ranked tensor of any type values
 | `view` | view of any type values
+
+### `quiccir.mul.const` (quiccir::MulConstOp)
+
+_MulConstOp_
+
+
+Syntax:
+
+```
+operation ::= `quiccir.mul.const` $rhs `:` type($rhs) `->` type($res) attr-dict-with-keyword
+```
+
+The `quiccir.mul.const` operation implements a pointwise multiplication with a constant.
+For the moment the constant is hidden in the library call, selected by the kind
+attribute, it will need to be exposed for code generation.
+
+Example:
+
+```mlir
+%res = quiccir.mul.const %rhs: tensor<?x?x?x?> -> tensor<?x?x?x?>
+```
+
+Traits: AlwaysSpeculatableImplTrait, Elementwise, SameOperandsAndResultElementType, SameOperandsAndResultShape
+
+Interfaces: ConditionallySpeculatable, FoldTensorCastIntoConsumerOpInterface, KindOpInterface, NoMemoryEffect (MemoryEffectOpInterface)
+
+Effects: MemoryEffects::Effect{}
+
+#### Attributes:
+
+| Attribute | MLIR Type | Description |
+| :-------: | :-------: | ----------- |
+| `implptr` | ::mlir::IntegerAttr | 64-bit signless integer attribute
+| `kind` | ::mlir::StringAttr | string attribute
+
+#### Operands:
+
+| Operand | Description |
+| :-----: | ----------- |
+| `rhs` | tensor of any type values
+
+#### Results:
+
+| Result | Description |
+| :----: | ----------- |
+| `res` | tensor of any type values
 
 ### `quiccir.pointers` (quiccir::PointersOp)
 

@@ -6,3 +6,4 @@ This dialect is an out-of-tree MLIR dialect (https://github.com/QuICC/quiccir) d
 model QuICC operators (https://github.com/QuICC/QuICC).
 
 [TOC]
+
