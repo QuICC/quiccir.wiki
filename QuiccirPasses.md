@@ -23,6 +23,15 @@ _Set unique implementation pointer_
 
 _Transforms operators distribute over addition and subtraction.This pass contract the distributed transform ops to reduce the number oftranspose ops..i.e. P(T(a)) + P(T(b)) => P(T(a+b)) where P is a transform and T is a transpose._
 
+### `-quiccir-transpose-group`
+
+_Group transpose operators to reduce the number of transpose ops.The pass groups the specified number of akin transposes together.If the number is negative, the pass groups all the akin transposes together._
+
+
+#### Options
+```
+-group : Set the number of transposes to group together
+```
 ### `-quiccir-view-deallocation`
 
 _Adds all required dealloc operations for all allocations in the input program_

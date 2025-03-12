@@ -849,22 +849,16 @@ Effects: MemoryEffects::Effect{}
 
 _Transpose operator_
 
-
-Syntax:
-
-```
-operation ::= `quiccir.transpose` $input `permutation` `=` $permutation `:` type($input) `->` type($output) attr-dict-with-keyword
-```
-
-Permutes the dimensions based on permutation.
+Permutes the dimensions of the input tensors based on permutation.
 
 Example:
 
 ```mlir
 %out = quiccir.transpose %in permutation [0, 2, 1]: tensor<1x2x3xf32> -> tensor<1x3x2xf32>
+%outs:2 = quiccir.transpose %ins#1, %ins#2 permutation [0, 2, 1]: tensor<1x2x3xf32>, tensor<1x2x3xf32> -> tensor<1x3x2xf32>, tensor<1x2x3xf32>
 ```
 
-Traits: AlwaysSpeculatableImplTrait
+Traits: AlwaysSpeculatableImplTrait, SameOperandsAndResultElementType, SameOperandsShape
 
 Interfaces: ConditionallySpeculatable, NoMemoryEffect (MemoryEffectOpInterface), ShapeInferenceOpInterface
 
